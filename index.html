@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Driving Rules Chatbot</title>
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .saffron-accent {
+            --tw-bg-opacity: 1;
+            background-color: rgb(255 153 51 / var(--tw-bg-opacity)); /* #FF9933 */
+        }
+        .saffron-accent-text {
+            color: #FF9933;
+        }
+        .saffron-accent-border {
+             border-color: #FF9933;
+        }
+        .saffron-accent-hover:hover {
+             --tw-bg-opacity: 1;
+            background-color: rgb(249 115 22 / var(--tw-bg-opacity)); /* orange-500 */
+        }
+        .chat-window::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-window::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .chat-window::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .chat-window::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .dot-flashing {
+            position: relative;
+            width: 8px;
+            height: 8px;
+            border-radius: 5px;
+            background-color: #9880ff;
+            color: #9880ff;
+            animation: dotFlashing 1s infinite linear alternate;
+            animation-delay: .5s;
+        }
+        .dot-flashing::before, .dot-flashing::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+        }
+        .dot-flashing::before {
+            left: -15px;
+            width: 8px;
+            height: 8px;
+            border-radius: 5px;
+            background-color: #9880ff;
+            color: #9880ff;
+            animation: dotFlashing 1s infinite alternate;
+            animation-delay: 0s;
+        }
+        .dot-flashing::after {
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            border-radius: 5px;
+            background-color: #9880ff;
+            color: #9880ff;
+            animation: dotFlashing 1s infinite alternate;
+            animation-delay: 1s;
+        }
+        @keyframes dotFlashing {
+            0% {
+                background-color: #9880ff;
+            }
+            50%, 100% {
+                background-color: #d1cce6;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl flex flex-col h-[90vh] max-h-[700px]">
+        <header class="p-4 sm:p-6 rounded-t-2xl bg-gradient-to-br from-blue-700 to-blue-900 text-white shadow-md">
+            <div class="flex items-center space-x-4">
+                <div class="p-2 bg-white/20 rounded-full">
+                    <i data-lucide="car" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold">Indian Driving Rules Bot</h1>
+                    <p class="text-sm text-blue-200">Your AI assistant for traffic regulations</p>
+                </div>
+            </div>
+        </header>
+
+        <div id="chat-window" class="flex-1 p-4 sm:p-6 overflow-y-auto chat-window space-y-4">
+        </div>
+
+        <div id="example-questions" class="px-4 sm:px-6 py-2 border-t border-slate-200">
+            <p class="text-xs text-slate-500 mb-2 text-center">Or try an example:</p>
+            <div class="flex flex-wrap justify-center gap-2">
+            </div>
+        </div>
+
+        <footer class="p-4 sm:p-6 border-t border-slate-200 rounded-b-2xl bg-slate-50">
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <input type="text" id="user-input" placeholder="Ask about fines, documents, licenses..." class="flex-1 w-full px-4 py-3 border border-slate-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow duration-200">
+                <button id="send-btn" class="p-3 rounded-full text-white saffron-accent saffron-accent-hover transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    <i data-lucide="send-horizontal" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+<script>
+const KNOWLEDGE_BASE_MD = `
+### **1. Introduction & Overview**
+
+This document provides a comprehensive framework for Indian traffic laws, designed to be used by an automated chatbot system. It is based on the primary legal statutes governing road transport in India.
+
+#### **1.1. Legal Framework**
+Indian traffic regulations are primarily governed by a central act, which is supplemented by central rules and further adapted by individual states. The core objective is to ensure road safety, standardize vehicle norms, and regulate traffic flow.
+
+#### **1.2. The Motor Vehicles Act, 1988**
+This is the principal legislation that consolidates and amends the law relating to motor vehicles in India. It serves as the backbone for all traffic-related regulations.
+
+**Key Highlights:**
+- **Chapter II & III:** Governs the licensing of drivers and conductors.
+- **Chapter IV:** Details the registration of motor vehicles.
+- **Chapter VIII:** Outlines the control of traffic, including speed limits, traffic signs, and driver duties.
+- **Chapter XI:** Mandates third-party insurance for all motor vehicles.
+- **Chapter XIII:** Specifies offences, penalties, and legal procedures.
+
+> The Act empowers the Central and State Governments to create rules for its enforcement, leading to a multi-layered regulatory system.
+
+#### **1.3. Central Motor Vehicle Rules, 1989 (CMVR)**
+The CMVR provides detailed procedures and standards for implementing the Motor Vehicles Act, 1988.
+
+**Key Areas Covered:**
+- **Vehicle Construction & Maintenance:** Sets standards for vehicle components like brakes, lights, tyres, and emissions (Bharat Stage norms).
+- **Licensing Procedures:** Details the process for obtaining learner's and permanent licenses.
+- **Document Standards:** Specifies the format and requirements for documents like the Registration Certificate (RC) and Pollution Under Control (PUC) certificate.
+
+---
+
+### **2. Mandatory Documents for Drivers**
+
+All drivers are legally required to carry the following documents while operating a vehicle. They must be presented in original or legally accepted digital format upon demand by an authorized officer.
+
+#### **2.1. Required Documents & Penalties**
+
+| Document | Purpose & Validity | Digital Acceptance | Penalty for Absence (2025) |
+| :--- | :--- | :--- | :--- |
+| **Driving License (DL)** | Confirms legal authorization to drive a specific vehicle class. Validity varies. | Yes, via DigiLocker or mParivahan app. | ₹5,000 |
+| **Registration Certificate (RC)** | Proof of vehicle ownership and legal registration. Valid for 15 years, then renewable every 5 years. | Yes, via DigiLocker or mParivahan app. | General penalty for missing documents. |
+| **Motor Insurance Policy** | Proof of mandatory third-party liability insurance. Must be renewed annually. | Yes, digital copy is valid. | **First Offence:** ₹2,000 <br> **Repeat Offence:** ₹4,000 |
+| **Pollution Under Control (PUC)** | Certifies that vehicle emissions are within prescribed limits. Validity varies (6-12 months). | Yes, linked to vehicle number in the central database. | ₹10,000 |
+| **Certificate of Fitness** | *For Transport/Commercial Vehicles only.* Confirms the vehicle is roadworthy. | Yes. | Varies by state. |
+| **Vehicle Permit** | *For Commercial Vehicles only.* Grants permission for commercial operation. | Yes. | Varies by state. |
+
+*Note: For non-transport vehicles, carrying a physical or digital copy of the RC and Insurance is sufficient. For transport vehicles, originals are generally required. Officers may grant a 15-day period to produce original documents if not carried.*
+
+---
+
+### **3. Licensing Requirements**
+
+Obtaining a valid Driving License is the first step to legally operating a motor vehicle in India.
+
+#### **3.1. Types of Driving Licenses**
+- **Learner's License (LL):** A temporary license valid for 6 months, allowing the holder to practice driving under supervision.
+- **Permanent License (PL):** A full license granted after passing the driving test.
+- **Commercial Driving License (CDL):** Required for driving transport vehicles.
+
+#### **3.2. Age Requirements**
+- **16 years:** For motorcycles without gears (engine capacity up to 50cc).
+- **18 years:** For cars and motorcycles with gears.
+- **20 years:** For transport (commercial) vehicles.
+
+#### **3.3. License Application & Renewal**
+- **Learner's License Process:** Apply online via the Parivahan portal, submit documents, pay fees, and pass an online preliminary test on traffic rules.
+- **Permanent License Process:** Must hold a valid LL for at least 30 days. Apply online, book a slot, and pass a physical driving test at the RTO.
+- **License Renewal:** Applications for renewal can be made within one year before expiry or up to one year after expiry. After one year of expiry, the applicant must retake the driving test.
+
+---
+
+### **4. Traffic Rules & Regulations**
+
+Adherence to traffic rules is mandatory for all road users to ensure safety and order.
+
+| Rule Category | Regulation Details |
+| :--- | :--- |
+| **Speed Limits** | - **General:** Must not exceed posted limits. Adjust speed for road conditions (rain, fog).<br>- **Special Zones:** Max 25 km/h near schools, hospitals, construction sites, or on roads without footpaths. |
+| **Traffic Signals** | - **Red Light:** Stop before the stop line.<br>- **Amber (Yellow) Light:** Stop. Proceed only if you are too close to stop safely.<br>- **Green Light:** Proceed only if the way is clear. |
+| **Lane Discipline** | - **Default Lane:** Drive on the left side of the road.<br>- **Lane Changing:** Signal your intent before changing lanes. Do not cross solid white/yellow lines.<br>- **Heavy Vehicles:** Must stay in the leftmost lane except when overtaking. |
+| **Overtaking** | - Overtake only from the **right side** of the vehicle ahead.<br>- Do not overtake on sharp bends, intersections, or where visibility is poor. |
+| **Parking** | - Park only in designated areas.<br>- Do not park on footpaths, near intersections, in front of gates, or in a way that obstructs traffic. |
+| **Right of Way** | - **Emergency Vehicles:** Fire engines, ambulances, and police vehicles with sirens/lights have absolute right of way.<br>- **Uncontrolled Intersections:** Give way to traffic approaching from your right.<br>- **Roundabouts:** Give way to traffic already inside the roundabout. |
+| **Vehicle Lighting** | - Use headlights and taillights from dusk till dawn and during poor visibility.<br>- Use indicators for turns and lane changes. |
+| **Prohibited Actions** | - Using a handheld mobile phone while driving.<br>- Driving against the flow of traffic.<br>- Driving on footpaths or cycle tracks.<br>- Sudden braking without cause. |
+
+---
+
+### **5. Traffic Violations & Penalties (Updated for 2025)**
+
+Penalties for traffic violations have been significantly increased to improve road safety. The following table reflects fines effective from **March 2025**. *Note: States have the discretion to set final penalty amounts, which may differ from the central limits listed below.*
+
+| Violation Category | Offence | Penalty/Fine (INR) | Additional Action |
+| :--- | :--- | :--- | :--- |
+| **Major Violations** | Drunken Driving (BAC > 0.03%) | **First Offence:** ₹10,000 <br> **Repeat Offence:** ₹15,000 | Imprisonment up to 2 years |
+| | Over-speeding | ₹1,000 – ₹4,000 (depending on vehicle type & speed) | License suspension |
+| | Jumping Red Light / Signal | ₹1,000 – ₹5,000 | - |
+| | Reckless / Dangerous Driving | ₹5,000 | Imprisonment (6 months to 1 year) |
+| | Driving without a Valid License | ₹5,000 | - |
+| | Driving an Uninsured Vehicle | **First Offence:** ₹2,000 <br> **Repeat Offence:** ₹4,000 | Imprisonment up to 3 months |
+| | Obstructing Emergency Vehicles | ₹10,000 | - |
+| | Offences by Juveniles (Underage Driving) | ₹25,000 fine for the guardian/owner | 3 years imprisonment for guardian, cancellation of vehicle RC, juvenile ineligible for license until age 25 |
+| **Minor Violations** | Riding without a Helmet (Rider/Pillion) | ₹1,000 | 3-month license suspension |
+| | Driving without a Seat Belt | ₹1,000 | - |
+| | Using Handheld Mobile Phone | ₹5,000 | - |
+| | Triple Riding on a Two-Wheeler | ₹1,000 | - |
+| | Driving without a PUC Certificate | ₹10,000 | Imprisonment up to 6 months |
+
+---
+
+### **6. State-wise Variations**
+
+While central laws provide a uniform framework, states can introduce specific rules and modify penalties.
+
+- **Penalty Amounts:** The final fine amount for an offence can vary significantly between states. Always check the local traffic police website for the most accurate information.
+- **Local Rules:** Some cities have unique regulations.
+  - **Chennai & Kolkata:** A first-aid kit may be mandatory in vehicles.
+  - **Mumbai:** Installing a TV screen visible from the driver's seat is illegal.
+  - **Bengaluru:** Specific U-turn prohibitions are strictly enforced in certain areas.
+- **Enforcement:** The implementation of e-challan systems, payment methods, and follow-up procedures can differ by state (e.g., TS e-challan in Telangana).
+- **Inter-State Travel:**
+  - Ensure your vehicle's PUC certificate is compliant with the norms of the states you are entering.
+  - Commercial vehicles require an **All-India Permit** for operating across state borders.
+
+---
+
+### **7. Vehicle-Specific Rules**
+
+| Vehicle Type | Key Regulations |
+| :--- | :--- |
+| **Two-Wheelers** | - **Helmet:** Mandatory for both the rider and the pillion rider (exception for Sikhs wearing a turban).<br>- **Pillion Riders:** Only one pillion rider is permitted.<br>- **Mirrors:** Must have functional rearview mirrors. |
+| **Four-Wheelers (Cars)** | - **Seat Belts:** Mandatory for the driver and all passengers.<br>- **Child Locks:** Use child safety locks on rear doors when children are present.<br>- **Modifications:** Significant modifications that alter the vehicle's original structure require RTO approval. |
+| **Commercial Vehicles** | - **Permits:** Must have a valid permit for operation (e.g., stage carriage, goods carriage).<br>- **Fitness Certificate:** Must undergo and pass regular fitness tests.<br>- **Markings:** Must display registration marks, permit details, and other required information clearly. |
+| **Heavy Vehicles** | - **Timing Restrictions:** May be prohibited from entering city limits during peak traffic hours.<br>- **Lane Discipline:** Must strictly adhere to the leftmost lane on highways.<br>- **Weight Limits:** Must comply with prescribed gross vehicle weight and axle weight limits. |
+
+---
+
+### **8. Safety Requirements**
+
+- **Mandatory Safety Equipment:**
+  - **Helmets:** ISI-marked helmets are mandatory for all two-wheeler occupants.
+  - **Seat Belts:** Mandatory for all occupants of four-wheelers.
+- **Child Safety:**
+  - Children under 4 years old on a two-wheeler must wear a helmet and be secured by a safety harness.
+  - For cars, it is recommended to use age-appropriate child restraint systems (car seats).
+- **Vehicle Fitness:**
+  - All vehicles must be maintained in a roadworthy condition.
+  - Transport vehicles must obtain a Certificate of Fitness from the RTO.
+
+---
+
+### **9. Emergency Procedures**
+
+#### **9.1. In Case of an Accident**
+1. **Stop Immediately:** Stop your vehicle in a safe location.
+2. **Provide Aid:** Provide first aid to any injured persons and arrange for medical assistance.
+3. **Inform Police:** Report the accident to the nearest police station (Dial 100 or 112).
+4. **Exchange Information:** Exchange names, contact details, and insurance information with other parties involved.
+5. **Do Not Flee:** Leaving the scene of an accident is a serious offence.
+
+#### **9.2. Emergency Contact Numbers**
+- **National Emergency Number:** 112
+- **Police:** 100
+- **Fire:** 101
+- **Ambulance:** 102 / 108
+
+#### **9.3. Insurance Claim Procedure**
+1. Inform your insurance company as soon as possible after the accident.
+2. File an FIR (First Information Report) with the police.
+3. Submit the required documents (claim form, FIR copy, DL, RC, etc.) to the insurer.
+4. Cooperate with the surveyor appointed by the insurance company for vehicle inspection.
+
+---
+
+### **10. Frequently Asked Questions (FAQs)**
+
+- **Q1: Can I show my Driving License and RC from my phone?**
+  > **A:** Yes, digital copies of your DL and RC available in the DigiLocker or mParivahan apps are legally valid documents.
+
+- **Q2: What happens if I don't pay my traffic challan on time?**
+  > **A:** If you fail to pay the fine within the stipulated time, the challan may be sent to a virtual court or a physical court. Failure to appear or pay can lead to license suspension or other legal action.
+
+- **Q3: Is a first-aid kit mandatory in a private car?**
+  > **A:** It is not mandatory nationwide under the CMVR, but it is highly recommended. However, certain cities like Chennai and Kolkata may impose a penalty for not having one.
+
+- **Q4: What is the fine for an expired PUC certificate in 2025?**
+  > **A:** The fine for driving with an expired or no PUC certificate is ₹10,000, and it may also lead to imprisonment.
+
+- **Q5: My driving license has expired. How long do I have to renew it?**
+  > **A:** You can renew your license without a penalty from one year before its expiry up to one year after. If you renew it more than one year after expiry, you will be required to pass the driving test again.
+`;
+
+const EXAMPLE_QUESTIONS = [
+    'What documents should I carry while driving?',
+    'What is the fine for jumping a red light?',
+    'Are digital documents valid?'
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const exampleQuestionsContainer = document.getElementById('example-questions').querySelector('div');
+
+    let knowledgeData = [];
+
+    const parseKnowledgeBase = (markdownText) => {
+        const sections = markdownText.split(new RegExp('---'));
+        return sections.flatMap(section => {
+            const subSections = section.split(new RegExp('### '));
+            return subSections.filter(ss => ss.trim() !== '').map(ss => {
+                const lines = ss.trim().split('\n');
+                const title = lines[0].replace(new RegExp('\\*\\*', 'g'), '').trim();
+                const content = lines.slice(1).join('\n').trim();
+                const keywords = title.toLowerCase().replace(new RegExp('[0-9.\\s]', 'g'), ' ').split(' ').filter(k => k.length > 2);
+                return { title, content, keywords };
+            });
+        });
+    };
+    
+    const markdownToHtml = (md) => {
+        let html = `\n${md}\n`;
+
+        const tableRegex = new RegExp('\\n((\\|.*\\|\\r?\\n){2,})', 'g');
+        html = html.replace(tableRegex, (match, tableMd) => {
+            const lines = tableMd.trim().split('\n');
+            if (lines.length < 2) return tableMd;
+            
+            const headers = lines[0].split('|').slice(1, -1).map(h => `<th class="border border-slate-300 p-2 font-semibold text-slate-700 bg-slate-100 text-left">${h.trim()}</th>`).join('');
+            const rowsHtml = lines.slice(2).map(rowLine => {
+                const cells = rowLine.split('|').slice(1, -1).map(c => `<td class="border border-slate-200 p-2">${c.trim()}</td>`).join('');
+                return `<tr>${cells}</tr>`;
+            }).join('');
+
+            return `\n<div class="overflow-x-auto my-4 rounded-lg border border-slate-200 shadow-sm"><table class="w-full text-sm text-left">${`<thead><tr class="bg-slate-50">${headers}</tr></thead>`}<tbody>${rowsHtml}</tbody></table></div>\n`;
+        });
+        
+        html = html.replace(new RegExp('\n- (.*)', 'g'), '\n<li>$1</li>');
+        html = html.replace(new RegExp('(\n<li>.*</li>)+', 'gs'), (match) => `\n<ul class="list-disc list-inside my-2 space-y-1 text-slate-700">${match.replace(new RegExp('^\\n|\\n$', 'g'), '').replace(new RegExp('\\n', 'g'), '')}</ul>\n`);
+        
+        html = html.replace(new RegExp('\n> (.*)', 'g'), '\n<blockquote class="border-l-4 saffron-accent-border pl-4 my-4 italic text-slate-600">$1</blockquote>');
+        
+        html = html.replace(new RegExp('\\*\\*(.*?)\\*\\*', 'g'), '<strong class="font-semibold text-slate-800">$1</strong>');
+        
+        html = html.trim().split('\n').filter(line => line.trim() !== '').map(line => {
+            if (line.startsWith('<') && line.endsWith('>')) {
+                return line;
+            }
+            return `<p class="mb-2 last:mb-0 text-slate-700">${line}</p>`;
+        }).join('');
+
+        return html;
+    };
+
+
+    const displayMessage = (content, sender) => {
+        const messageWrapper = document.createElement('div');
+        messageWrapper.className = `flex w-full ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `max-w-[80%] p-3 rounded-2xl shadow-sm ${sender === 'user' ? 'bg-blue-600 text-white rounded-br-lg' : 'bg-slate-200 text-slate-800 rounded-bl-lg'}`;
+        
+        if (sender === 'bot-typing') {
+            messageDiv.innerHTML = `<div class="dot-flashing"></div>`;
+            messageDiv.id = 'typing-indicator';
+        } else {
+             messageDiv.innerHTML = content;
+        }
+
+        messageWrapper.appendChild(messageDiv);
+        chatWindow.appendChild(messageWrapper);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    };
+
+    const findResponse = (query) => {
+        const lowerQuery = query.toLowerCase();
+        const queryTokens = lowerQuery.split(new RegExp('[\\s,?.()-]+')).filter(Boolean);
+
+        if (['hello', 'hi', 'hey', 'namaste'].some(g => lowerQuery.startsWith(g))) {
+            return "Hello! How can I help you with Indian driving rules today?";
+        }
+
+        let bestMatch = { score: 0, content: null, title: null };
+
+        knowledgeData.forEach(section => {
+            let score = 0;
+            const lowerTitle = section.title.toLowerCase();
+            const lowerContent = section.content.toLowerCase();
+
+            queryTokens.forEach(token => {
+                if (token.length < 3) return;
+                if (lowerTitle.includes(token)) score += 10;
+                if (lowerContent.includes(token)) score += 1;
+            });
+            
+            section.keywords.forEach(keyword => {
+                if (lowerQuery.includes(keyword)) score += 5;
+            });
+
+            if (score > bestMatch.score) {
+                bestMatch = { score: score, content: section.content, title: section.title };
+            }
+        });
+        
+        if(lowerQuery.includes("digital doc") || lowerQuery.includes("digilocker")){
+             bestMatch.content = knowledgeData.find(s => s.title.includes("FAQs")).content;
+        }
+
+        if (bestMatch.score > 4) {
+             return `<h4>${bestMatch.title}</h4>${markdownToHtml(bestMatch.content)}`;
+        } else {
+            return "I'm sorry, I couldn't find a specific answer. Could you try rephrasing? You can ask about 'speed limits', 'required documents', or 'fines for over-speeding'.";
+        }
+    };
+
+    const handleUserQuery = (queryText) => {
+        if (!queryText.trim()) return;
+
+        displayMessage(queryText, 'user');
+        userInput.value = '';
+        userInput.disabled = true;
+        sendBtn.disabled = true;
+
+        setTimeout(() => {
+            displayMessage('', 'bot-typing');
+        }, 500);
+
+        setTimeout(() => {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) typingIndicator.parentElement.remove();
+            
+            const response = findResponse(queryText);
+            displayMessage(response, 'bot');
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            userInput.focus();
+        }, 1500 + Math.random() * 500);
+    };
+
+    const initBot = () => {
+        knowledgeData = parseKnowledgeBase(KNOWLEDGE_BASE_MD);
+
+        setTimeout(() => {
+            displayMessage("Welcome! I'm here to help you with questions about Indian driving rules. Feel free to ask me anything.", 'bot');
+        }, 500);
+
+        exampleQuestionsContainer.innerHTML = '';
+        EXAMPLE_QUESTIONS.forEach(q => {
+            const button = document.createElement('button');
+            button.className = "px-3 py-1 text-sm border saffron-accent-border rounded-full text-slate-700 hover:saffron-accent hover:text-white transition-colors duration-200";
+            button.textContent = q;
+            button.onclick = () => handleUserQuery(q);
+            exampleQuestionsContainer.appendChild(button);
+        });
+
+        sendBtn.addEventListener('click', () => handleUserQuery(userInput.value));
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleUserQuery(userInput.value);
+            }
+        });
+    };
+
+    initBot();
+});
+</script>
+
+</body>
+</html>
+
